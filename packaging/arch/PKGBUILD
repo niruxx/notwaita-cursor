@@ -1,0 +1,16 @@
+pkgname=notwaita-cursor-theme
+pkgver=2026.12.26
+pkgrel=1
+pkgdesc="Cursor theme inspired by Adwaita, in black, gray and white"
+arch=('any')
+url="https://github.com/niruxx/notwaita-cursor"
+license=('LGPL-3.0-or-later')
+source=("$pkgname-$pkgver.tar.xz::$url/releases/download/$pkgver/Notwaita.tar.xz")
+# The release workflow fills in the real checksum
+sha256sums=('SKIP')
+
+package() {
+  install -d "$pkgdir/usr/share/icons"
+  cp -r --no-preserve=ownership Notwaita-{Black,Gray,White} "$pkgdir/usr/share/icons/"
+  install -Dm644 LICENSE COPYING -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

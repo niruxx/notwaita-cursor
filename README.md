@@ -73,12 +73,24 @@ You can download latest `stable` & `development` releases from
 
 ## Installing Notwaita Cursor
 
+#### Linux packages
+
+Packages for Arch, Fedora and Ubuntu are on the [fork's release page](https://github.com/niruxx/notwaita-cursor/releases). They install all three themes to `/usr/share/icons`.
+
+```bash
+sudo pacman -U ./notwaita-cursor-theme-*.pkg.tar.zst   # Arch
+sudo dnf install ./notwaita-cursor-theme-*.rpm         # Fedora
+sudo apt install ./notwaita-cursor-theme_*.deb         # Ubuntu
+```
+
+Then pick a Notwaita theme in your desktop's cursor settings. To uninstall, remove the `notwaita-cursor-theme` package.
+
 #### Linux/X11
 
 **Installation:**
 
 ```bash
-tar -xvf Notwaita-Black.tar.gz                 # extract `.tar.gz`
+tar -xvf Notwaita-Black.tar.xz                 # extract `.tar.xz`
 mv Notwaita-* ~/.icons/                        # Install to local users
 sudo mv Notwaita-* /usr/share/icons/           # Install to all users
 ```

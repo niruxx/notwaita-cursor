@@ -7,6 +7,7 @@ on:
       - LICENSE
       - .github/FUNDING.yml
     branches: [main, dev]
+    tags: ["20[0-9][0-9].[0-9]+.[0-9]+"]
   pull_request:
     paths-ignore:
       - "**.md"
@@ -14,48 +15,159 @@ on:
       - .github/FUNDING.yml
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.7", "3.8", "3.9", "3.10", "3.11", "3.12"]
-
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 16
-
-      - name: Installing Node Dependencies
+      - name: Set version
+        id: version
         run: |
-          rm -rf node_modules yarn.lock
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="$GITHUB_REF_NAME"
+          else
+            version="$(date -u +%Y.%m.%d)"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
           yarn install --frozen-lockfile
-        continue-on-error: false
+          python -m pip install -r requirements.txt
 
-      - name: Print cbmp version
-        run: npx cbmp --version
-
-      - name: Rendering Bitmaps
+      - name: Render bitmaps
         run: yarn render
-        continue-on-error: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: 3.11
-
-      - name: Installing PyPi Dependencies
-        run: python -m pip install --upgrade pip clickgen
-        continue-on-error: false
-
-      - name: Print clickgen Version
-        run: |
-          clickgen --version
-          ctgen --version
 
       - name: Build
         run: yarn build
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: themes
+          path: bin/
+          if-no-files-found: error
+
+  arch:
+    needs: build
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: themes
+          path: bin
+      - name: Build package
+        run: |
+          cd packaging/arch
+          cp ../../bin/Notwaita.tar.xz "notwaita-cursor-theme-$VERSION.tar.xz"
+          sum="$(sha256sum "notwaita-cursor-theme-$VERSION.tar.xz" | cut -d' ' -f1)"
+          sed -i "s/^pkgver=.*/pkgver=$VERSION/; s/'SKIP'/'$sum'/" PKGBUILD
+          useradd -m builder
+          chown -R builder .
+          runuser -u builder -- env PKGEXT=.pkg.tar.zst makepkg
+      - name: Test install
+        run: |
+          pacman -U --noconfirm packaging/arch/*.pkg.tar.zst
+          bash packaging/check-install.sh
+          pacman -R --noconfirm notwaita-cursor-theme
+          test ! -e /usr/share/icons/Notwaita-Black
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-arch
+          path: packaging/arch/*.pkg.tar.zst
+          if-no-files-found: error
+
+  fedora:
+    needs: build
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - name: Install rpm tools
+        run: dnf install -y rpm-build tar xz
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: themes
+          path: bin
+      - name: Build package
+        run: |
+          rpmbuild -bb packaging/fedora/notwaita-cursor-theme.spec \
+            --define "pkgver $VERSION" \
+            --define "_sourcedir $PWD/bin" \
+            --define "_rpmdir $PWD/rpm"
+      - name: Test install
+        run: |
+          dnf install -y --nogpgcheck ./rpm/noarch/*.rpm
+          bash packaging/check-install.sh
+          dnf remove -y notwaita-cursor-theme
+          test ! -e /usr/share/icons/Notwaita-Black
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-fedora
+          path: rpm/noarch/*.rpm
+          if-no-files-found: error
+
+  ubuntu:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: themes
+          path: bin
+      - name: Build package
+        run: bash packaging/ubuntu/build-deb.sh "$VERSION" bin/Notwaita.tar.xz deb
+      - name: Test install
+        run: |
+          sudo apt-get install -y ./deb/*.deb
+          bash packaging/check-install.sh
+          sudo apt-get remove -y notwaita-cursor-theme
+          test ! -e /usr/share/icons/Notwaita-Black
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-ubuntu
+          path: deb/*.deb
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [build, arch, fedora, ubuntu]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes ./*
