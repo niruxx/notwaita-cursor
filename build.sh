@@ -1,7 +1,9 @@
 #!/bin/bash
 # A script for preparing binaries of Notwaita Cursors, created by Abdulkaiz Khatri.
 
-version="v1.0.0-alpha1"
+set -e
+
+version="${VERSION:-v1.0.0-alpha1}"
 
 error() (
   set -o pipefail
@@ -53,10 +55,14 @@ for key in "${!names[@]}"; do
   cfg=$(get_config_file key)
 
   ctgen "configs/win_rg.$cfg" -d "bitmaps/$key" -n "$key-Regular" -c "$comment Regular Windows Cursors - @ful1e5 fork" &
+  RG=$!
   ctgen "configs/win_lg.$cfg" -d "bitmaps/$key" -n "$key-Large" -c "$comment Large Windows Cursors - @ful1e5 fork" &
+  LG=$!
   ctgen "configs/win_xl.$cfg" -d "bitmaps/$key" -n "$key-Extra-Large" -c "$comment Extra Large Windows Cursors - @ful1e5 fork" &
-  PID=$!
-  wait $PID
+  XL=$!
+  wait $RG
+  wait $LG
+  wait $XL
 done
 
 # Compressing Binaries
@@ -70,7 +76,7 @@ for key in "${!names[@]}"; do
 done
 
 # Compressing Notwaita.tar.xz
-cp ../LICENSE .
+cp ../LICENSE ../COPYING .
 tar -cJvf "../bin/Notwaita.tar.xz" --exclude="*-Windows" . &
 PID=$!
 wait $PID
