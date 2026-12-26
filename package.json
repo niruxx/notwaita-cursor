@@ -3,6 +3,10 @@
   "dependencies": {
     "cbmp": "^1.1.1"
   },
+  "resolutions": {
+    "glob": "^15.0.15",
+    "puppeteer": "^26.3.0"
+  },
   "scripts": {
     "clean": "rm -rf bin bitmaps themes",
     "render": "npx cbmp render.json",

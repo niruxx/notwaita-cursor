@@ -1,0 +1,6 @@
+attrs==26.1.0
+clickgen==2.2.5
+numpy==2.5.5
+pillow==13.0.0
+PyYAML==6.0.5
+toml==0.10.2
