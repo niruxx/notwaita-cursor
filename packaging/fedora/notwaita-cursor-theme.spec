@@ -1,4 +1,4 @@
-%{!?pkgver: %global pkgver 2026.12.26}
+%{!?pkgver: %global pkgver 2026.12.28}
 
 Name:           notwaita-cursor-theme
 Version:        %{pkgver}
