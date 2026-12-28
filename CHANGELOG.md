@@ -7,13 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
-## [v1.0.0-alpha1] - 11 June 2024
+### Fixed
 
-### What's New?
+-   Off-centre hotspot on the Windows Move cursor
+-   Truncated horizontal resize cursor alias on Linux
+-   License text missing from the theme archives
+-   Wrong config paths, uninstall commands and Gray outline color in the README
 
--   Initial release 🎊
--   Logo and badges
--   CI/CD Pipelines
+### Changed
+
+-   Links and theme metadata now point to this fork
+
+### Removed
+
+-   Unused right-handed config handling in `build.sh`
+-   `FUNDING.yml`
+
+## [2026.12.26] - 26 December 2026
+
+First release of the [niruxx/notwaita-cursor](https://github.com/niruxx/notwaita-cursor) fork.
+
+### Added
+
+-   Arch, Fedora and Ubuntu packages
+-   LICENSE file
+-   Instructions for changing the watch spinner color
+
+### Fixed
+
+-   Missing shadow on the grabbing cursor
+-   Windows cursor names that put cursors in the wrong slots
+-   Build continuing after a failed step
+
+### Changed
+
+-   Updated and pinned build dependencies
+-   Clearer Windows install instructions
 
 ## [v1.0.0-alpha1] - 11 June 2024
 
@@ -23,8 +52,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -   Logo and badges
 -   CI/CD Pipelines
 
-[unreleased]: https://github.com/ful1e5/notwaita-cursor/compare/1.0.0-alpha1...main
-
-<!-- [v1.0.1-beta]: https://github.com/ful1e5/notwaita-cursor/compare/1.0.0-alpha1...1.0.1-beta -->
-
-[v1.0.0-alpha1]: https://github.com/ful1e5/notwaita-cursor/tree/1.0.0-alpha1
+[unreleased]: https://github.com/niruxx/notwaita-cursor/compare/2026.12.26...main
+[2026.12.26]: https://github.com/niruxx/notwaita-cursor/compare/v1.0.0-alpha1...2026.12.26
+[v1.0.0-alpha1]: https://github.com/ful1e5/notwaita-cursor/tree/v1.0.0-alpha1

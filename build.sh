@@ -10,17 +10,6 @@ error() (
   "$@" 2> >(sed $'s,.*,\e[31m&\e[m,' >&2)
 )
 
-get_config_file() {
-  local key="${1}"
-  local cfg_file="build.toml"
-
-  if [[ $key == *"Right"* ]]; then
-    cfg_file="build.right.toml"
-  fi
-
-  echo $cfg_file
-}
-
 with_version() {
   local comment="${1}"
   echo "$comment ($version)"
@@ -42,9 +31,8 @@ rm -rf themes bin
 # Building Notwaita XCursor binaries
 for key in "${!names[@]}"; do
   comment="${names[$key]}"
-  cfg=$(get_config_file key)
 
-  ctgen "configs/x.$cfg" -p x11 -d "bitmaps/$key" -n "$key" -c "$comment Xcursors - @ful1e5 fork" &
+  ctgen "configs/x.build.toml" -p x11 -d "bitmaps/$key" -n "$key" -c "$comment Xcursors - @niruxx fork" &
   PID=$!
   wait $PID
 done
@@ -52,13 +40,12 @@ done
 # Building Notwaita Windows binaries
 for key in "${!names[@]}"; do
   comment="${names[$key]}"
-  cfg=$(get_config_file key)
 
-  ctgen "configs/win_rg.$cfg" -d "bitmaps/$key" -n "$key-Regular" -c "$comment Regular Windows Cursors - @ful1e5 fork" &
+  ctgen "configs/win_rg.build.toml" -d "bitmaps/$key" -n "$key-Regular" -c "$comment Regular Windows Cursors - @niruxx fork" &
   RG=$!
-  ctgen "configs/win_lg.$cfg" -d "bitmaps/$key" -n "$key-Large" -c "$comment Large Windows Cursors - @ful1e5 fork" &
+  ctgen "configs/win_lg.build.toml" -d "bitmaps/$key" -n "$key-Large" -c "$comment Large Windows Cursors - @niruxx fork" &
   LG=$!
-  ctgen "configs/win_xl.$cfg" -d "bitmaps/$key" -n "$key-Extra-Large" -c "$comment Extra Large Windows Cursors - @ful1e5 fork" &
+  ctgen "configs/win_xl.build.toml" -d "bitmaps/$key" -n "$key-Extra-Large" -c "$comment Extra Large Windows Cursors - @niruxx fork" &
   XL=$!
   wait $RG
   wait $LG
@@ -68,6 +55,11 @@ done
 # Compressing Binaries
 mkdir -p bin
 cd themes || exit
+
+# Every archive needs the license text
+for dir in Notwaita-*/; do
+  cp ../LICENSE ../COPYING "$dir"
+done
 
 for key in "${!names[@]}"; do
   tar -cJvf "../bin/${key}.tar.xz" "${key}" &
@@ -91,5 +83,5 @@ done
 cd ..
 
 # Copying License File for 'bitmaps'
-cp LICENSE bitmaps/
+cp LICENSE COPYING bitmaps/
 zip -rv bin/bitmaps.zip bitmaps

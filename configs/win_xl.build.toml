@@ -1,7 +1,7 @@
 [theme]
 name = 'Notwaita-Extra-Large'
-comment = 'Notwaita Extra Large Windows cursors - @ful1e5 fork'
-website = 'https://github.com/ful1e5/notwaita-cursor'
+comment = 'Notwaita Extra Large Windows cursors - @niruxx fork'
+website = 'https://github.com/niruxx/notwaita-cursor'
 
 [config]
 bitmaps_dir = ''      # This config will assigned with `ctgen -d <path>`
@@ -17,8 +17,8 @@ win_delay = 1
 
 [cursors.all-scroll]
 png = 'move.png'
-x_hotspot = 133
-y_hotspot = 71
+x_hotspot = 125
+y_hotspot = 113
 win_name = 'Move'
 
 [cursors.bottom_left_corner]

@@ -2,7 +2,9 @@
 
 A cursor theme inspired by the Adwaita icons from the GNOME Project for `Windows` and `Linux` with _HiDPI_ support. Original work by [donut2/notwaita-cursor-theme](https://gitlab.com/donut2/notwaita-cursor-theme).
 
-[![build](https://github.com/ful1e5/notwaita-cursor/actions/workflows/build.yml/badge.svg)](https://github.com/ful1e5/notwaita-cursor/actions/workflows/build.yml)
+This is a continuation of [ful1e5/notwaita-cursor](https://github.com/ful1e5/notwaita-cursor), maintained by [niruxx](https://github.com/niruxx). See the [changelog](./CHANGELOG.md) for what changed.
+
+[![build](https://github.com/niruxx/notwaita-cursor/actions/workflows/build.yml/badge.svg)](https://github.com/niruxx/notwaita-cursor/actions/workflows/build.yml)
 
 ## Notes
 
@@ -64,18 +66,18 @@ A cursor theme inspired by the Adwaita icons from the GNOME Project for `Windows
 ### Gray
 
 -   Base Color - `#404040` (Gray)
--   Outline Color - `#000000` (Black)
+-   Outline Color - `#FFFFFF` (White)
 
 ## How to get it
 
 You can download latest `stable` & `development` releases from
-[Release Page](https://github.com/ful1e5/notwaita-cursor/releases).
+[Release Page](https://github.com/niruxx/notwaita-cursor/releases).
 
 ## Installing Notwaita Cursor
 
 #### Linux packages
 
-Packages for Arch, Fedora and Ubuntu are on the [fork's release page](https://github.com/niruxx/notwaita-cursor/releases). They install all three themes to `/usr/share/icons`.
+Packages for Arch, Fedora and Ubuntu are on the [release page](https://github.com/niruxx/notwaita-cursor/releases). They install all three themes to `/usr/share/icons`.
 
 ```bash
 sudo pacman -U ./notwaita-cursor-theme-*.pkg.tar.zst   # Arch
@@ -98,15 +100,15 @@ sudo mv Notwaita-* /usr/share/icons/           # Install to all users
 **Uninstallation:**
 
 ```bash
-rm ~/.icons/Notwaita-*                         # Remove from local users
-sudo rm /usr/share/icons/Notwaita-*            # Remove from all users
+rm -r ~/.icons/Notwaita-*                      # Remove from local users
+sudo rm -r /usr/share/icons/Notwaita-*         # Remove from all users
 ```
 
 #### Windows
 
 **Installation:**
 
-1. Download `Notwaita-<color>-Windows.zip` from the [Release Page](https://github.com/ful1e5/notwaita-cursor/releases) and unzip it.
+1. Download `Notwaita-<color>-Windows.zip` from the [Release Page](https://github.com/niruxx/notwaita-cursor/releases) and unzip it.
    The other downloads (`.tar.xz` and `bitmaps.zip`) don't include `install.inf`.
 2. Open one of the size folders (e.g. `Notwaita-Black-Regular-Windows`) in Explorer, and **right click** on `install.inf`.
 3. Click 'Install' from the context menu, and authorize the modifications to your system.
@@ -139,7 +141,7 @@ Run the `uninstall.bat` script packed with the `.zip` archive
 ### Quick start
 
 1. Install [build prerequisites](#prerequisites) on your system
-2. `git clone https://github.com/ful1e5/notwaita-cursor`
+2. `git clone https://github.com/niruxx/notwaita-cursor`
 3. `cd notwaita-cursor`
 4. `yarn install`
 5. `yarn generate`
@@ -205,13 +207,13 @@ npx cbmp render.json
 To build Windows cursor with size `16`:
 
 ```bash
-ctgen build.toml -s 16 -p windows -d "bitmaps/Notwaita-Black" -n "Notwaita-Black" -c "Notwaita Black Cursors with size 16"
+ctgen configs/win_xl.build.toml -s 16 -p windows -d "bitmaps/Notwaita-Black" -n "Notwaita-Black" -c "Notwaita Black Cursors with size 16"
 ```
 
 You can also customize output directory with `-o` option:
 
 ```bash
-ctgen build.toml -s 16 -p windows -d "bitmaps/Notwaita-Black" -o "out" -n "Notwaita-Black" -c "Notwaita Black Cursors with size 16"
+ctgen configs/win_xl.build.toml -s 16 -p windows -d "bitmaps/Notwaita-Black" -o "out" -n "Notwaita-Black" -c "Notwaita Black Cursors with size 16"
 ```
 
 ##### Customize XCursor size
@@ -219,13 +221,13 @@ ctgen build.toml -s 16 -p windows -d "bitmaps/Notwaita-Black" -o "out" -n "Notwa
 To build XCursor with size `16`:
 
 ```bash
-ctgen build.toml -s 16 -p x11 -d "bitmaps/Notwaita-Black" -n "Notwaita-Black" -c "Notwaita Black XCursors with size 16"
+ctgen configs/x.build.toml -s 16 -p x11 -d "bitmaps/Notwaita-Black" -n "Notwaita-Black" -c "Notwaita Black XCursors with size 16"
 ```
 
 You can also assign multiple sizes to `ctgen` for XCursors build:
 
 ```bash
-ctgen build.toml -s 16 24 32 -p x11 -d "bitmaps/Notwaita-Black" -n "Notwaita-Black" -c "Custom Sizes Notwaita Black XCursors"
+ctgen configs/x.build.toml -s 16 24 32 -p x11 -d "bitmaps/Notwaita-Black" -n "Notwaita-Black" -c "Custom Sizes Notwaita Black XCursors"
 ```
 
 #### Examples
@@ -239,37 +241,39 @@ npx cbmp -d "svg" -o "bitmaps/Notwaita-Hacker" -bc "#00FE00" -oc "#000000"
 After rendering custom color you have to build cursor through `ctgen`:
 
 ```bash
-ctgen build.toml -d "bitmaps/Notwaita-Hacker" -n "Notwaita-Hacker" -c "Green and Black Notwaita cursors."
+ctgen configs/x.build.toml -d "bitmaps/Notwaita-Hacker" -n "Notwaita-Hacker" -c "Green and Black Notwaita cursors."
 ```
 
 Afterwards, Generated theme can be found in the `themes` directory.
+
+These examples build Linux (XCursor) themes. For Windows, use one of the `configs/win_*.build.toml` files instead.
 
 ###### Notwaita Gruvbox
 
 ```bash
 npx cbmp -d "svg" -o "bitmaps/Notwaita-Gruvbox" -bc "#282828" -oc "#EBDBB2" -wc "#000000"
-ctgen build.toml -d "bitmaps/Notwaita-Gruvbox" -n "Notwaita-Gruvbox" -c "Groovy Notwaita cursors."
+ctgen configs/x.build.toml -d "bitmaps/Notwaita-Gruvbox" -n "Notwaita-Gruvbox" -c "Groovy Notwaita cursors."
 ```
 
 ###### Notwaita Solarized Dark
 
 ```bash
 npx cbmp -d "svg" -o "bitmaps/Notwaita-Solarized-Dark" -bc "#002b36" -oc "#839496" -wc "#000000"
-ctgen build.toml -d "bitmaps/Notwaita-Solarized-Dark" -n "Notwaita-Solarized-Dark" -c "Solarized Dark Notwaita cursors."
+ctgen configs/x.build.toml -d "bitmaps/Notwaita-Solarized-Dark" -n "Notwaita-Solarized-Dark" -c "Solarized Dark Notwaita cursors."
 ```
 
 ###### Notwaita Solarized Light
 
 ```bash
 npx cbmp -d "svg" -o "bitmaps/Notwaita-Solarized-Light" -bc "#839496" -oc "#002b36"
-ctgen build.toml -d "bitmaps/Notwaita-Solarized-Light" -n "Notwaita-Solarized-Light" -c "Solarized Light Notwaita cursors."
+ctgen configs/x.build.toml -d "bitmaps/Notwaita-Solarized-Light" -n "Notwaita-Solarized-Light" -c "Solarized Light Notwaita cursors."
 ```
 
 ###### Notwaita Dracula
 
 ```bash
-npx cbmp -d "svg" -o "bitmaas/Notwaita-Dracula" -bc "#282a36" -oc "#f8f8f2"
-ctgen build.toml -d "bitmaps/Notwaita-Dracula" -n "Notwaita-Dracula" -c "Dracula Notwaita cursors."
+npx cbmp -d "svg" -o "bitmaps/Notwaita-Dracula" -bc "#282a36" -oc "#f8f8f2"
+ctgen configs/x.build.toml -d "bitmaps/Notwaita-Dracula" -n "Notwaita-Dracula" -c "Dracula Notwaita cursors."
 ```
 
 ## Testing Cursor

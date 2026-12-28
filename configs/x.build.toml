@@ -1,7 +1,7 @@
 [theme]
 name = 'Notwaita'
-comment = 'Notwaita Xcursors - @ful1e5 fork'
-website = 'https://github.com/ful1e5/notwaita-cursor'
+comment = 'Notwaita Xcursors - @niruxx fork'
+website = 'https://github.com/niruxx/notwaita-cursor'
 
 [config]
 bitmaps_dir = ''   # This config will assigned with `ctgen -d <path>`
@@ -315,7 +315,7 @@ y_hotspot = 118
 x11_name = 'sb_h_double_arrow'
 x11_symlinks = [
   "028006030e0e7ebffc7f7070c0600140",
-  "14fef782d02440884392942c1120523",
+  "14fef782d02440884392942c11205230",
   "col-resize",
   "ew-resize",
   "h_double_arrow",

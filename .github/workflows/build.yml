@@ -5,14 +5,12 @@ on:
     paths-ignore:
       - "**.md"
       - LICENSE
-      - .github/FUNDING.yml
     branches: [main, dev]
     tags: ["20[0-9][0-9].[0-9]+.[0-9]+"]
   pull_request:
     paths-ignore:
       - "**.md"
       - LICENSE
-      - .github/FUNDING.yml
     branches: [main]
 
 permissions:
