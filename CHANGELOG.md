@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Added
+
+-   Hyprland support with vector Hyprcursor files, in the same theme folders
+-   `install.sh` to install or uninstall the themes for one user or the whole system
+-   Setup instructions for Hyprland, niri, Biri and Umbriel
+-   `all-resize` cursor name
+-   Animated banner and previews in the README
+
+### Removed
+
+-   `build.sh` and the packaging scripts. The release workflow now does this itself
+
 ## [2026.12.28] - 28 December 2026
 
 ### Fixed

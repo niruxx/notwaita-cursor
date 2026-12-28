@@ -1,0 +1,11 @@
+Package: notwaita-cursor-theme
+Version: @VERSION@
+Architecture: all
+Maintainer: niruxx <niruxx@users.noreply.github.com>
+Installed-Size: @SIZE@
+Section: x11
+Priority: optional
+Homepage: https://github.com/niruxx/notwaita-cursor
+Description: Cursor theme inspired by Adwaita
+ Notwaita is a cursor theme inspired by the Adwaita icons from the GNOME
+ Project. This package installs the Black, Gray and White themes.

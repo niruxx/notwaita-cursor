@@ -5,16 +5,36 @@ on:
     paths-ignore:
       - "**.md"
       - LICENSE
+      - assets/**
     branches: [main, dev]
     tags: ["20[0-9][0-9].[0-9]+.[0-9]+"]
   pull_request:
     paths-ignore:
       - "**.md"
       - LICENSE
+      - assets/**
     branches: [main]
 
 permissions:
   contents: read
+
+env:
+  # Usage: bash -c "$CHECK_INSTALL" check <icons directory>
+  CHECK_INSTALL: |
+    set -e
+    for theme in Notwaita-Black Notwaita-Gray Notwaita-White; do
+      dir="$1/$theme"
+      test -f "$dir/index.theme"
+      for cursor in left_ptr default pointer text wait grabbing all-resize; do
+        test "$(head -c 4 "$dir/cursors/$cursor")" = Xcur || { echo "$theme: bad $cursor"; exit 1; }
+      done
+      grep -q "^name = $theme$" "$dir/manifest.hl"
+      test -f "$dir/hyprcursors/left_ptr.hlc"
+      broken="$(find "$dir" -xtype l)"
+      test -z "$broken" || { echo "Broken links: $broken"; exit 1; }
+      test "$(stat -c %a "$dir")" = 755
+    done
+    echo "All themes installed correctly"
 
 jobs:
   build:
@@ -51,14 +71,106 @@ jobs:
       - name: Render bitmaps
         run: yarn render
 
-      - name: Build
-        run: yarn build
+      - name: Build XCursor and Windows themes
+        run: |
+          for color in Black Gray White; do
+            theme="Notwaita-$color"
+            about="$color Notwaita ($VERSION)"
+            ctgen configs/x.build.toml -p x11 -d "bitmaps/$theme" -n "$theme" -c "$about Xcursors - @niruxx fork"
+            ctgen configs/win_rg.build.toml -d "bitmaps/$theme" -n "$theme-Regular" -c "$about Regular Windows Cursors - @niruxx fork"
+            ctgen configs/win_lg.build.toml -d "bitmaps/$theme" -n "$theme-Large" -c "$about Large Windows Cursors - @niruxx fork"
+            ctgen configs/win_xl.build.toml -d "bitmaps/$theme" -n "$theme-Extra-Large" -c "$about Extra Large Windows Cursors - @niruxx fork"
+          done
+
+      # Hyprland's vector format. It goes in the XCursor theme folders, so one
+      # theme name works everywhere. https://standards.hyprland.org/hyprcursor
+      - name: Add Hyprcursor files
+        shell: python
+        run: |
+          import json, os, re, tomllib, zipfile
+          from pathlib import Path
+
+          CANVAS = 256  # the SVGs are 256x256, hyprcursor wants hotspots from 0 to 1
+          cursors = tomllib.loads(Path("configs/x.build.toml").read_text())["cursors"]
+          defaults = cursors.pop("fallback_settings")
+
+          for theme, config in json.loads(Path("render.json").read_text()).items():
+              colors = {c["match"]: c["replace"] for c in config["colors"]}
+              recolor = lambda m: colors.get(m[0].upper(), m[0])
+              out = Path("themes", theme)
+              (out / "hyprcursors").mkdir()
+              (out / "manifest.hl").write_text(
+                  f"name = {theme}\n"
+                  "description = Cursor theme inspired by Adwaita\n"
+                  f"version = {os.environ['VERSION']}\n"
+                  "cursors_directory = hyprcursors\n"
+              )
+              for cursor in cursors.values():
+                  # Animated cursors look like 'watch-*.png' and have their own folder
+                  source = cursor["png"].replace(".png", ".svg")
+                  folder = Path("svg", source.split("-*")[0]) if "*" in source else Path("svg")
+                  frames = sorted(folder.glob(source))
+                  assert frames, f"no SVG for {source}"
+                  delay = f", {defaults['x11_delay']}" if len(frames) > 1 else ""
+                  meta = [
+                      "resize_algorithm = none",
+                      f"hotspot_x = {cursor['x_hotspot'] / CANVAS:.6f}",
+                      f"hotspot_y = {cursor['y_hotspot'] / CANVAS:.6f}",
+                      *(f"define_override = {name}" for name in cursor.get("x11_symlinks", [])),
+                      *(f"define_size = 0, {frame.name}{delay}" for frame in frames),
+                  ]
+                  file = out / "hyprcursors" / f"{cursor['x11_name']}.hlc"
+                  with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as hlc:
+                      hlc.writestr("meta.hl", "\n".join(meta) + "\n")
+                      for frame in frames:
+                          hlc.writestr(frame.name, re.sub("#[0-9a-fA-F]{6}", recolor, frame.read_text()))
+
+      - name: Package themes
+        run: |
+          mkdir -p bin
+          cp LICENSE COPYING bitmaps/
+          zip -qr bin/bitmaps.zip bitmaps
+          cd themes
+          for dir in Notwaita-*/; do
+            cp ../LICENSE ../COPYING "$dir"
+          done
+          for theme in Notwaita-Black Notwaita-Gray Notwaita-White; do
+            tar -cJf "../bin/$theme.tar.xz" "$theme"
+            zip -qr "../bin/$theme-Windows.zip" "$theme-Regular-Windows" "$theme-Large-Windows" "$theme-Extra-Large-Windows"
+          done
+          cp ../LICENSE ../COPYING .
+          tar -cJf ../bin/Notwaita.tar.xz LICENSE COPYING Notwaita-Black Notwaita-Gray Notwaita-White
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: themes
           path: bin/
           if-no-files-found: error
+
+  installer:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: themes
+          path: bin
+      - name: Lint
+        run: shellcheck install.sh
+      - name: Test user install
+        run: |
+          ./install.sh install --user --file bin/Notwaita.tar.xz
+          bash -c "$CHECK_INSTALL" check ~/.icons
+          ./install.sh uninstall --user
+          test -z "$(ls -A ~/.icons)"
+      - name: Test system install
+        run: |
+          ./install.sh install --system --file bin/Notwaita.tar.xz
+          bash -c "$CHECK_INSTALL" check /usr/share/icons
+          test "$(stat -c %U /usr/share/icons/Notwaita-Black/index.theme)" = root
+          ./install.sh uninstall --system
+          test ! -e /usr/share/icons/Notwaita-Black
 
   arch:
     needs: build
@@ -81,10 +193,40 @@ jobs:
           useradd -m builder
           chown -R builder .
           runuser -u builder -- env PKGEXT=.pkg.tar.zst makepkg
-      - name: Test install
+      - name: Install package
         run: |
           pacman -U --noconfirm packaging/arch/*.pkg.tar.zst
-          bash packaging/check-install.sh
+          bash -c "$CHECK_INSTALL" check /usr/share/icons
+      - name: Load the themes with Hyprland's cursor library
+        run: |
+          pacman -Syu --noconfirm hyprcursor
+          cat > /tmp/load.c <<'EOF'
+          #include <hyprcursor/hyprcursor.h>
+          #include <stdio.h>
+          int main(int argc, char** argv) {
+              const char* shapes[] = {"left_ptr", "default", "pointer", "text", "grabbing", "wait", "progress", "all-resize"};
+              struct hyprcursor_cursor_style_info style = {.size = 48};
+              for (int t = 1; t < argc; t++) {
+                  struct hyprcursor_manager_t* manager = hyprcursor_manager_create(argv[t]);
+                  if (!hyprcursor_manager_valid(manager) || !hyprcursor_load_theme_style(manager, style))
+                      return printf("%s: failed to load\n", argv[t]), 1;
+                  for (int s = 0; s < 8; s++) {
+                      int frames = 0;
+                      hyprcursor_cursor_image_data** images = hyprcursor_get_cursor_image_data(manager, shapes[s], style, &frames);
+                      if (frames != (s == 5 || s == 6 ? 60 : 1) || images[0]->size != 48)
+                          return printf("%s: bad %s\n", argv[t], shapes[s]), 1;
+                      hyprcursor_cursor_image_data_free(images, frames);
+                  }
+                  hyprcursor_manager_free(manager);
+                  printf("%s: ok\n", argv[t]);
+              }
+              return 0;
+          }
+          EOF
+          gcc /tmp/load.c -o /tmp/load $(pkg-config --cflags --libs hyprcursor cairo)
+          /tmp/load Notwaita-Black Notwaita-Gray Notwaita-White
+      - name: Remove package
+        run: |
           pacman -R --noconfirm notwaita-cursor-theme
           test ! -e /usr/share/icons/Notwaita-Black
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -116,7 +258,7 @@ jobs:
       - name: Test install
         run: |
           dnf install -y --nogpgcheck ./rpm/noarch/*.rpm
-          bash packaging/check-install.sh
+          bash -c "$CHECK_INSTALL" check /usr/share/icons
           dnf remove -y notwaita-cursor-theme
           test ! -e /usr/share/icons/Notwaita-Black
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -137,11 +279,24 @@ jobs:
           name: themes
           path: bin
       - name: Build package
-        run: bash packaging/ubuntu/build-deb.sh "$VERSION" bin/Notwaita.tar.xz deb
+        run: |
+          name=notwaita-cursor-theme
+          mkdir -p deb root/DEBIAN root/usr/share/icons "root/usr/share/doc/$name"
+          tar -xf bin/Notwaita.tar.xz -C root/usr/share/icons
+          cat COPYING LICENSE > "root/usr/share/doc/$name/copyright"
+          rm root/usr/share/icons/COPYING root/usr/share/icons/LICENSE
+          size="$(du -sk root/usr | cut -f1)"
+          sed "s/@VERSION@/$VERSION/; s/@SIZE@/$size/" packaging/ubuntu/control > root/DEBIAN/control
+          chmod -R u=rwX,go=rX root
+          dpkg-deb --root-owner-group --build root "deb/${name}_${VERSION}_all.deb"
       - name: Test install
         run: |
           sudo apt-get install -y ./deb/*.deb
-          bash packaging/check-install.sh
+          bash -c "$CHECK_INSTALL" check /usr/share/icons
+          if ./install.sh uninstall --system; then
+            echo "install.sh must not remove packaged files"
+            exit 1
+          fi
           sudo apt-get remove -y notwaita-cursor-theme
           test ! -e /usr/share/icons/Notwaita-Black
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -152,7 +307,7 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: [build, arch, fedora, ubuntu]
+    needs: [build, installer, arch, fedora, ubuntu]
     runs-on: ubuntu-latest
     permissions:
       contents: write
