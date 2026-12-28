@@ -1,19 +1,28 @@
-A cursor theme inspired by the Adwaita icons from the GNOME Project for [i]Windows[/i] and [i]Linux[/i] with HiDPI Support . Original work by [url=https://gitlab.com/donut2/notwaita-cursor-theme]donut2/notwaita-cursor-theme[/url].
+Notwaita is a cursor theme inspired by the Adwaita icons from the GNOME Project. It comes in Black, Gray and White for [i]Linux[/i] and [i]Windows[/i], and stays sharp on HiDPI screens.
 
-All Notwaita cursors are meticulously crafted by hand and built using open-source tools, ensuring high quality and attention to detail. They are freely available for both Linux and Windows platforms and are distributed under an open-source license, allowing for widespread accessibility and customization.
+[b]Install on Linux:[/b]
+Download [url=https://github.com/niruxx/notwaita-cursor/blob/main/install.sh]install.sh[/url] and run it with [i]bash install.sh[/i]. It can install or uninstall the themes for you or for every user. Arch, Fedora and Ubuntu packages are on the [url=https://github.com/niruxx/notwaita-cursor/releases/latest]release page[/url].
 
-Check [url=https://github.com/ful1e5/notwaita-cursor]README.md[/url] for installation, uninstallation, personalize cursor sizes or colors.
+[b]Install on Windows:[/b]
+Unzip the Windows download, open the folder for the size you want, right-click [i]install.inf[/i] and choose Install.
 
-[b]Notice:[/b]
-Since the 'pling-factor' on the website has decreased and monthly payments are <500$, This project is now dependent on community funding and sponsorships. If you would like to help me maintain this project and my other open-source cursors actively, consider sponsoring just [i]1$/month[/i] or more on [url=https://github.com/sponsors/ful1e5]GitHub Sponsors[/url], I will gladly look into it and post your avatar in the README.
+[b]Wayland compositors:[/b]
+Hyprland gets vector cursors (Hyprcursor). niri, Biri and Umbriel use the XCursor version. The settings for each are in the [url=https://github.com/niruxx/notwaita-cursor#set-the-cursor-in-your-compositor]README[/url], along with how to make your own colors.
 
-[b]XCursor Sizes:[/b]
-16x16, 20x20, 22x22, 24x24, 28x28, 32x32, 40x40, 48x48, 56x56, 64x64, 72x72, 80x80, 88x88, 96x96
+[b]Linux Sizes:[/b]
+- Hyprcursor: any size
+- XCursor: 16, 20, 22, 24, 28, 32, 40, 48, 56, 64, 72, 80, 88, 96
 
-[b]Windows Cursor Size:[/b]
-- 22,32,43,64,86,171 - Regular
-- 26,39,52,77,103,205 - Large
-- 32,48,64,96,128,256 - Extra Large
+[b]Windows Sizes:[/b]
+- Regular: 22, 32, 43, 64, 86
+- Large: 26, 39, 52, 77, 103
+- Extra Large: 32, 48, 64, 96, 128
 
-[b]License & Terms:[/b]
-'notwaita-cursor' is available under the terms of the 'LGPL-3.0-or-later' license.
+[b]Found a bug?[/b]
+Please report it on [url=https://github.com/niruxx/notwaita-cursor/issues]GitHub[/url].
+
+[b]Credits:[/b]
+This is niruxx's continuation of [url=https://github.com/ful1e5/notwaita-cursor]ful1e5/notwaita-cursor[/url]. The original [url=https://gitlab.com/donut2/notwaita-cursor-theme]Notwaita[/url] is by donut2, based on Adwaita by the [url=http://www.gnome.org]GNOME Project[/url].
+
+[b]License:[/b]
+LGPL 3.0 or CC BY-SA 3.0, whichever you prefer.

@@ -222,4 +222,6 @@ This is a continuation of [ful1e5/notwaita-cursor](https://github.com/ful1e5/not
 
 The original [Notwaita](https://gitlab.com/donut2/notwaita-cursor-theme) is by donut2, based on [Adwaita](https://github.com/GNOME/adwaita-icon-theme) by the [GNOME Project](http://www.gnome.org), with inspiration from [DMZ](https://github.com/GalliumOS/dmz-cursor-theme) and [Yaru](https://github.com/ubuntu/yaru). The artwork is also on [Figma](https://www.figma.com/design/pytcdZCnx9NwL6Ao6jFQmb/nowaita?node-id=0-1&t=aeAWgQMBcGylCJyj-1).
 
+Thanks to [MihkelMK](https://github.com/MihkelMK), whose [Hyprcursor pull request](https://github.com/ful1e5/notwaita-cursor/pull/5) to ful1e5's project informed the Hyprland support here.
+
 Licensed under the [LGPL 3.0](LICENSE) or [CC BY-SA 3.0](COPYING_CCBYSA3), whichever you prefer.

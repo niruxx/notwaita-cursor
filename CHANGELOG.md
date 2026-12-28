@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+### Changed
+
+-   Credited MihkelMK for the Hyprcursor work in the README
+-   Rewrote the store listing in `pling.txt` for this fork
+
 ## [2026.12.29] - 28 December 2026
 
 ### Added
