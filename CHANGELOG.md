@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [unreleased]
 
+## [2026.12.29] - 28 December 2026
+
 ### Added
 
 -   Hyprland support with vector Hyprcursor files, in the same theme folders
@@ -66,7 +68,8 @@ First release of the [niruxx/notwaita-cursor](https://github.com/niruxx/notwaita
 -   Logo and badges
 -   CI/CD Pipelines
 
-[unreleased]: https://github.com/niruxx/notwaita-cursor/compare/2026.12.28...main
+[unreleased]: https://github.com/niruxx/notwaita-cursor/compare/2026.12.29...main
+[2026.12.29]: https://github.com/niruxx/notwaita-cursor/compare/2026.12.28...2026.12.29
 [2026.12.28]: https://github.com/niruxx/notwaita-cursor/compare/2026.12.26...2026.12.28
 [2026.12.26]: https://github.com/niruxx/notwaita-cursor/compare/v1.0.0-alpha1...2026.12.26
 [v1.0.0-alpha1]: https://github.com/ful1e5/notwaita-cursor/tree/v1.0.0-alpha1

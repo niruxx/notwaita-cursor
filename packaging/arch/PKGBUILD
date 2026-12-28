@@ -1,5 +1,5 @@
 pkgname=notwaita-cursor-theme
-pkgver=2026.12.28
+pkgver=2026.12.29
 pkgrel=1
 pkgdesc="Cursor theme inspired by Adwaita, in black, gray and white"
 arch=('any')
